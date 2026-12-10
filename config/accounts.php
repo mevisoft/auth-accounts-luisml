@@ -72,8 +72,8 @@ return [
     */
 
     'http' => [
-        'connect_timeout' => (int) env('ACCOUNTS_CONNECT_TIMEOUT', 10),
-        'timeout' => (int) env('ACCOUNTS_TIMEOUT', 10),
+        'connect_timeout' => (int) env('ACCOUNTS_CONNECT_TIMEOUT', 15),
+        'timeout' => (int) env('ACCOUNTS_TIMEOUT', 15),
     ],
 
     // How long a successful validation of the access may serve protected operations.
@@ -85,7 +85,7 @@ return [
     // Tolerance for JWT clock differences; it never extends the 60-second bound.
     'clock_skew_seconds' => 30,
 
-    'transaction_minutes' => 5,
+    'transaction_minutes' => 30,
 
     // How long a request waits for another one that is refreshing the same session's tokens.
     'refresh_lock_wait_seconds' => 5,
