@@ -58,8 +58,8 @@ class EnsureAccountsAccess
 
         try {
             $response = $this->http->post('/oauth/introspect', ['token' => $state->accessToken()]);
-        } catch (AccountsUnavailable) {
-            return $this->unavailable($request);
+        } catch (AccountsUnavailable $exception) {
+            return $this->unavailable($request, $exception);
         }
 
         $active = $response->json('active');
@@ -67,7 +67,7 @@ class EnsureAccountsAccess
 
         if (! $response->successful() || ! is_bool($active)
             || ($expiresAt !== null && ! is_int($expiresAt))) {
-            return $this->unavailable($request);
+            return $this->unavailable($request, new AccountsUnavailable("Introspección inválida (HTTP {$response->status()})."));
         }
 
         if (! $active || ($response->json('sub') !== null && $response->json('sub') !== $state->subject())
@@ -78,7 +78,7 @@ class EnsureAccountsAccess
         $state->validated($startedAt, $expiresAt);
 
         if ($state->validatedUntil() <= now()->getTimestamp()) {
-            return $this->unavailable($request);
+            return $this->unavailable($request, new AccountsUnavailable('La validación de Accounts ya venció al registrarse.'));
         }
 
         $this->refreshProfile($state, $response->json('accounts_profile_version'));
@@ -144,8 +144,10 @@ class EnsureAccountsAccess
         return redirect()->route('accounts.login');
     }
 
-    private function unavailable(Request $request): Response
+    private function unavailable(Request $request, Throwable $cause): Response
     {
+        report($cause);
+
         $message = 'No pudimos confirmar tu acceso con LuisML. Tu sesión sigue abierta; inténtalo de nuevo en unos segundos.';
 
         if ($request->expectsJson()) {
