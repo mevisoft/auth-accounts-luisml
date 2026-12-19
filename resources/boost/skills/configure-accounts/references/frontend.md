@@ -36,7 +36,7 @@ Tipa `accountsUrl: string` en `resources/js/types/global.d.ts` junto a `auth`, `
 
 ### `settings/profile` es de solo lectura
 
-- Ruta `GET settings/profile` (`profile.edit`) dentro de `['auth', 'accounts.access', 'accounts.activity']`; `settings` redirige a ella. `ProfileController::edit` solo hace `Inertia::render('settings/profile')`.
+- Ruta `GET settings/profile` (`profile.edit`) dentro de `['auth', 'accounts.access']`; `settings` redirige a ella. `ProfileController::edit` solo hace `Inertia::render('settings/profile')`.
 - Sin formulario: nombre, correo, contraseña y borrado se gestionan en Accounts. `PATCH /settings/profile` debe devolver 405.
 - La página muestra `auth.user.name` y `email` en una `<dl>` y, con `accountsUrl`, un `<Button asChild><a href={accountsUrl}>` (`data-test="manage-account-button"`).
 - El menú de Settings solo tiene **Profile** y **Appearance**; nada de Password / Security / Two-factor.

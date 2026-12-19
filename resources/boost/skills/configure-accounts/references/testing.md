@@ -18,7 +18,6 @@ public function actingAs(Authenticatable $user, $guard = null): static
         'access_expires_at' => now()->addHour()->getTimestamp(),
         'validated_until' => now()->addMinute()->getTimestamp(),
         'session_expires_at' => null,
-        'last_report_at' => now()->getTimestamp(),
     ]]);
 }
 ```

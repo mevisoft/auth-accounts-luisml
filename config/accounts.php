@@ -79,9 +79,6 @@ return [
     // How long a successful validation of the access may serve protected operations.
     'validation_seconds' => 60,
 
-    // At most one activity report per session within this interval.
-    'activity_interval_seconds' => 15,
-
     // Tolerance for JWT clock differences; it never extends the 60-second bound.
     'clock_skew_seconds' => 30,
 

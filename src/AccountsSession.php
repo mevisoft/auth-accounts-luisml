@@ -6,7 +6,7 @@ use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Crypt;
 
 /**
- * The server-side record of one browser's access: tokens (encrypted), validity horizons and activity
+ * The server-side record of one browser's access: tokens (encrypted), validity horizons and
  * bookkeeping. Tokens never reach props, JavaScript or logs.
  */
 final class AccountsSession
@@ -38,7 +38,6 @@ final class AccountsSession
             'access_expires_at' => now()->getTimestamp() + $tokens['expires_in'],
             'validated_until' => $validatedUntil,
             'session_expires_at' => $sessionExpiresAt,
-            'last_report_at' => 0,
         ]);
     }
 
@@ -142,27 +141,6 @@ final class AccountsSession
         $value = $this->value('session_expires_at');
 
         return $value === null ? null : (int) $value;
-    }
-
-    public function lastReportAt(): int
-    {
-        return (int) $this->value('last_report_at', 0);
-    }
-
-    public function markReported(): void
-    {
-        $this->update(['last_report_at' => now()->getTimestamp()]);
-    }
-
-    /**
-     * Activity can extend the central session, but must not postpone introspection/profile sync.
-     */
-    public function activityConfirmed(int $sessionExpiresAt): void
-    {
-        $this->update([
-            'session_expires_at' => $sessionExpiresAt,
-            'validated_until' => min($this->validatedUntil(), $sessionExpiresAt),
-        ]);
     }
 
     /**

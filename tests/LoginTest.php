@@ -90,7 +90,7 @@ test('unknown, reused and expired state never log anyone in', function () {
     $this->assertGuest();
 
     $late = $this->beginLogin();
-    $this->travel(6)->minutes();
+    $this->travel((int) config('accounts.transaction_minutes') + 1)->minutes();
     $this->get('/auth/accounts/callback?'.http_build_query(['code' => 'code-1', 'state' => $late['state']]));
     $this->assertGuest();
     expect(session('accounts.error'))->not->toBeNull();

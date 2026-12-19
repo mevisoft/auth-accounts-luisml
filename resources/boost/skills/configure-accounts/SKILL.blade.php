@@ -1,6 +1,6 @@
 ---
 name: configuring-accounts
-description: "Use this skill whenever the user mentions Accounts LuisML, mevisoft/auth-accounts-luisml, LuisML\\AccountsClient or 'Continuar con LuisML' in a Laravel context. Covers the full lifecycle: installing the package (accounts:install, ACCOUNTS_* variables, migrations), protecting routes (accounts.access, accounts.activity, accounts.step-up), login/logout/switch account and central logout, roles (HasAccountsRoles, Gates), the central profile and user_resolver, the Inertia/React sidebar menu and read-only settings/profile, and testing with actingAs. Do not use for Fortify, Socialite, Passport or Sanctum without Accounts, generic OpenID Connect providers, or the Accounts server itself."
+description: "Use this skill whenever the user mentions Accounts LuisML, mevisoft/auth-accounts-luisml, LuisML\\AccountsClient or 'Continuar con LuisML' in a Laravel context. Covers the full lifecycle: installing the package (accounts:install, ACCOUNTS_* variables, migrations), protecting routes (accounts.access, accounts.step-up), login/logout/switch account and central logout, roles (HasAccountsRoles, Gates), the central profile and user_resolver, the Inertia/React sidebar menu and read-only settings/profile, and testing with actingAs. Do not use for Fortify, Socialite, Passport or Sanctum without Accounts, generic OpenID Connect providers, or the Accounts server itself."
 license: MIT
 metadata:
   author: luisml
@@ -49,7 +49,7 @@ ACCOUNTS_HOME=/dashboard
 ### Protected Routes
 
 @boostsnippet("Route Group", "php")
-Route::middleware(['auth', 'accounts.access', 'accounts.activity'])->group(function () {
+Route::middleware(['auth', 'accounts.access'])->group(function () {
     // protected routes
 });
 @endboostsnippet

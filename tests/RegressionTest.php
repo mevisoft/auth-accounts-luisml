@@ -279,20 +279,6 @@ test('a cached refresh result cannot extend the access token past its original e
         ->and($this->accounts->called('POST /oauth/token'))->toBe($calls + 1);
 });
 
-test('continuous activity never postpones introspection and role revocations indefinitely', function () {
-    $this->accounts->roles = ['admin'];
-    $this->login();
-    $this->accounts->roles = [];
-
-    for ($i = 0; $i < 4; $i++) {
-        $this->travel(16)->seconds();
-        $this->get('/protected')->assertOk();
-    }
-
-    expect($this->accounts->called('POST /oauth/introspect'))->toBe(1)
-        ->and(User::firstOrFail()->accountsRoles())->toBe([]);
-});
-
 test('discovery endpoint query parameters are preserved during login', function () {
     $this->accounts->metadataOverrides = ['authorization_endpoint' => 'https://accounts.example.test/oauth/authorize?tenant=app'];
     $login = $this->beginLogin();

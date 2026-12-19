@@ -11,8 +11,8 @@ use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
 
 /**
- * A stand-in for Accounts: discovery, JWKS, token, UserInfo, introspection, revocation and
- * activity endpoints, with switches to make each one fail the way a real outage would.
+ * A stand-in for Accounts: discovery, JWKS, token, UserInfo, introspection and revocation endpoints,
+ * with switches to make each one fail the way a real outage would.
  */
 class FakeAccounts
 {
@@ -30,7 +30,6 @@ class FakeAccounts
 
     public bool $revokeFails = false;
 
-    public bool $activityFails = false;
 
     public int $sessionExpiresIn = 1800;
 
@@ -111,9 +110,6 @@ class FakeAccounts
                     ? ['active' => true, 'sub' => $this->subject, 'accounts_session_expires_at' => now()->addSeconds($this->sessionExpiresIn)->getTimestamp(), 'accounts_profile_version' => $this->profileVersion]
                     : ['active' => false]),
                 $path === '/oauth/revoke' => $this->revokeFails ? Http::response([], 500) : Http::response([]),
-                $path === '/api/v1/session-activity' => $this->activityFails
-                    ? Http::response([], 503)
-                    : Http::response(['data' => ['session_expires_at' => now()->addSeconds($this->sessionExpiresIn)->getTimestamp()]]),
                 default => Http::response([], 404),
             };
         });

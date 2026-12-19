@@ -10,10 +10,10 @@ use LuisML\AccountsClient\AccountsUnavailable;
 
 class AccountsHttp
 {
-    public function client(): PendingRequest
+    public function client(?int $timeout = null): PendingRequest
     {
         return Http::connectTimeout((int) config('accounts.http.connect_timeout'))
-            ->timeout((int) config('accounts.http.timeout'))
+            ->timeout($timeout ?? (int) config('accounts.http.timeout'))
             ->withoutRedirecting()
             ->acceptJson()
             ->asForm()
@@ -46,9 +46,9 @@ class AccountsHttp
      *
      * @throws AccountsUnavailable
      */
-    public function post(string $path, array $data = [], ?string $bearer = null): Response
+    public function post(string $path, array $data = [], ?string $bearer = null, ?int $timeout = null): Response
     {
-        $request = $this->client();
+        $request = $this->client($timeout);
 
         if ($bearer !== null) {
             $request->withToken($bearer);

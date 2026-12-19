@@ -3,7 +3,7 @@
 ## Where to Find It
 
 Search with `search-docs`:
-- `"accounts middleware"` for `accounts.access`, `accounts.activity` and `accounts.step-up`
+- `"accounts middleware"` for `accounts.access` and `accounts.step-up`
 - `"accounts roles"` for `HasAccountsRoles` and `Roles`
 
 Source of truth: `README.md`, `config/accounts.php`, `routes/web.php` and `src/Http/` in the package.
@@ -14,9 +14,8 @@ Source of truth: `README.md`, `config/accounts.php`, `routes/web.php` and `src/H
 
 Revocado o caducado → cierra la sesión local y manda a login. Accounts caído → 503 recuperable (`Retry-After`) y nunca se repite una mutación. `accounts.access:lenient` deja pasar a quien entró por otro método. No amplíes `validation_seconds` sin medirlo.
 
-### `accounts.activity` y `accounts.step-up`
+### `accounts.step-up`
 
-- `accounts.activity` reporta actividad como mucho cada 15 s; ignora polling, prefetch y respuestas con error.
 - `accounts.step-up:acr=urn:accounts:acr:phr,max_age=300` exige autenticación más fuerte. Niveles: `urn:accounts:acr:pwd` < `mfa` < `phr` (passkey). A clientes JSON responde 401 con `code: accounts_step_up_required`.
 
 ### Roles → Gates

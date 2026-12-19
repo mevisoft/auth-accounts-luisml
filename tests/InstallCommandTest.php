@@ -99,7 +99,7 @@ test('it reports route groups without accounts.access and --protect-routes fixes
 
     $routes = File::get($this->dir.'/routes/web.php');
 
-    expect($routes)->toContain("middleware(['auth', 'accounts.access', 'accounts.activity', 'verified'])")
+    expect($routes)->toContain("middleware(['auth', 'accounts.access', 'verified'])")
         ->and(substr_count($routes, 'accounts.access'))->toBe(2)
         ->and($routes)->toContain("middleware(['auth', 'accounts.access'])")
         ->and($routes)->toContain("middleware(['throttle:6,1'])");

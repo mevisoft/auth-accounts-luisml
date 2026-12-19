@@ -3,6 +3,7 @@
 namespace LuisML\AccountsClient\Actions;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use LuisML\AccountsClient\Identity;
@@ -22,7 +23,7 @@ class ResolveModelUser
             ->where('accounts_sub', $identity->subject)
             ->first() ?? new $model;
 
-        $schema = $user->getConnection()->getSchemaBuilder();
+        $columns = $user->getConnection()->getSchemaBuilder()->getColumnListing($user->getTable());
 
         // forceFill: the application's own mass-assignment rules must not drop the link columns.
         $user->forceFill(array_filter([
@@ -31,13 +32,13 @@ class ResolveModelUser
         ], fn ($value) => $value !== null));
 
         // Roles are assigned in Accounts; a missing list means none, so a revoked role never lingers.
-        if ($schema->hasColumn($user->getTable(), 'accounts_roles')) {
+        if (in_array('accounts_roles', $columns, true)) {
             // Stored as JSON by hand when the model does not cast the column (no HasAccountsRoles trait).
             $user->forceFill(['accounts_roles' => $user->hasCast('accounts_roles') ? $identity->roles : json_encode($identity->roles)]);
         }
 
         // Accounts is the authority on email verification: a verified email there is verified here.
-        if ($schema->hasColumn($user->getTable(), 'email_verified_at')) {
+        if (in_array('email_verified_at', $columns, true)) {
             $verifiedAt = $identity->emailVerified && $identity->email !== null
                 ? ($user->isDirty('email') ? now() : ($user->email_verified_at ?? now()))
                 : null;
@@ -49,13 +50,27 @@ class ResolveModelUser
                 'accounts_issuer' => $identity->issuer,
                 'accounts_sub' => $identity->subject,
             ]);
-            $user->fill([
+            $user->forceFill([
                 'password' => Hash::make(Str::random(64)),
             ]);
         }
 
-        $user->save();
+        try {
+            $user->save();
+        } catch (UniqueConstraintViolationException $exception) {
+            // Two first sign-ins of the same person raced: the other one created the row. Only that
+            // exact pair is recovered; any other uniqueness violation (an email, say) still fails.
+            return $user->exists ? throw $exception : $this->findLinked($model, $identity) ?? throw $exception;
+        }
 
         return $user;
+    }
+
+    private function findLinked(string $model, Identity $identity): ?Authenticatable
+    {
+        return $model::query()
+            ->where('accounts_issuer', $identity->issuer)
+            ->where('accounts_sub', $identity->subject)
+            ->first();
     }
 }

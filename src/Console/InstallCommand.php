@@ -10,7 +10,7 @@ class InstallCommand extends Command
     protected $signature = 'accounts:install
         {--migrate : Run the migrations right away}
         {--remove-auth : Delete the local password/2FA/registration files that conflict with Accounts and empty the Fortify features}
-        {--protect-routes : Add accounts.access and accounts.activity to every route group that uses the auth middleware}
+        {--protect-routes : Add accounts.access to every route group that uses the auth middleware}
         {--test-helper : Make actingAs() in tests/TestCase.php open a validated Accounts session}
         {--check : Verify the configuration and that Accounts answers with the expected issuer}
         {--force : Do not ask for confirmation before deleting}';
@@ -145,7 +145,7 @@ class InstallCommand extends Command
                 $this->line("  - routes/{$file}: ".count($arrays).' group(s)');
             }
 
-            $this->line('  Run `php artisan accounts:install --protect-routes` to add accounts.access and accounts.activity.');
+            $this->line('  Run `php artisan accounts:install --protect-routes` to add accounts.access.');
 
             return;
         }
@@ -158,7 +158,7 @@ class InstallCommand extends Command
                     return $match[0];
                 }
 
-                return 'middleware(['.preg_replace('/([\'"]auth[\'"])/', "$1, 'accounts.access', 'accounts.activity'", $match[1], 1).'])';
+                return 'middleware(['.preg_replace('/([\'"]auth[\'"])/', "$1, 'accounts.access'", $match[1], 1).'])';
             }, File::get($path)));
 
             $this->components->info("Protected the auth groups in routes/{$file}");
@@ -195,7 +195,6 @@ class InstallCommand extends Command
             'access_expires_at' => now()->addHour()->getTimestamp(),
             'validated_until' => now()->addMinute()->getTimestamp(),
             'session_expires_at' => null,
-            'last_report_at' => now()->getTimestamp(),
         ]]);
     }
 PHP;

@@ -51,7 +51,7 @@ abstract class TestCase extends Orchestra
         $this->accounts = new FakeAccounts;
         $this->accounts->install();
 
-        $this->app['router']->middleware(['web', 'accounts.access', 'accounts.activity'])->group(function ($router) {
+        $this->app['router']->middleware(['web', 'accounts.access'])->group(function ($router) {
             $router->get('/protected', fn () => 'ok')->name('protected');
             $router->post('/protected', fn () => 'changed')->name('protected.change');
             $router->get('/polling', fn () => 'ok')->name('polling');

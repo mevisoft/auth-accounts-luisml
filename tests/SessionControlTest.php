@@ -154,61 +154,6 @@ test('an ambiguous refresh outcome drops the tokens: a possibly consumed token i
     expect($this->accounts->called('POST /oauth/token'))->toBe(1);
 });
 
-test('person-initiated requests are reported, grouped every 15 seconds', function () {
-    $this->travel(16)->seconds();
-    $this->get('/protected')->assertOk();
-    $this->get('/protected')->assertOk();
-
-    expect($this->accounts->called('POST /api/v1/session-activity'))->toBe(1);
-
-    $this->travel(16)->seconds();
-    $this->post('/protected')->assertOk();
-
-    expect($this->accounts->called('POST /api/v1/session-activity'))->toBe(2);
-});
-
-test('polling, prefetching and passive requests are never reported', function (array $headers) {
-    $this->travel(16)->seconds();
-
-    $this->withHeaders($headers)->get('/polling')->assertOk();
-
-    expect($this->accounts->called('POST /api/v1/session-activity'))->toBe(0);
-})->with([
-    'passive flag' => [['X-Accounts-Passive' => '1']],
-    'prefetch' => [['Purpose' => 'prefetch']],
-    'inertia partial' => [['X-Inertia-Partial-Component' => 'x']],
-]);
-
-test('failed requests are not activity', function () {
-    $this->travel(16)->seconds();
-    $this->app['router']->middleware(['web', 'accounts.access', 'accounts.activity'])->get('/broken', fn () => abort(500));
-
-    $this->get('/broken');
-
-    expect($this->accounts->called('POST /api/v1/session-activity'))->toBe(0);
-});
-
-test('a failed report neither breaks the request nor extends anything locally', function () {
-    $this->accounts->activityFails = true;
-    $this->travel(16)->seconds();
-
-    $this->get('/protected')->assertOk();
-
-    expect(session('accounts.session')['session_expires_at'])->toBeNull();
-});
-
-test('a report near the end of the central session goes out without waiting for the interval', function () {
-    $this->accounts->sessionExpiresIn = 40;
-    $this->travel(16)->seconds();
-    $this->get('/protected');
-    expect($this->accounts->called('POST /api/v1/session-activity'))->toBe(1);
-
-    $this->travel(3)->seconds();
-    $this->get('/protected');
-
-    expect($this->accounts->called('POST /api/v1/session-activity'))->toBe(2);
-});
-
 test('logging out revokes this browser access and destroys the local session', function () {
     config(['accounts.global_logout' => false]);
 

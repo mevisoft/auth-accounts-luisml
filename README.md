@@ -38,7 +38,7 @@ Requisitos: PHP ^8.2 y Laravel ^11, ^12 o ^13.
 4. Protege las rutas:
 
    ```php
-   Route::middleware(['auth', 'accounts.access', 'accounts.activity'])->group(function () {
+   Route::middleware(['auth', 'accounts.access'])->group(function () {
        // rutas protegidas
    });
    ```
@@ -75,10 +75,6 @@ El prefijo se cambia con `accounts.routes.prefix`.
   - Si la sesión no cumple, envía a Accounts (`acr_values` / `max_age`) y vuelve a la misma petición. A clientes JSON les responde 401 con `code: accounts_step_up_required`.
   - Si Accounts no puede elevar el nivel (la cuenta no tiene passkey), un segundo intento para la misma dirección se rechaza con 403 en vez de repetirse sin fin.
   - Para pedirlo en un login concreto: `route('accounts.login', ['acr_values' => 'urn:accounts:acr:phr', 'max_age' => 300])`. Solo `acr_values`, `max_age` y `prompt` (`login` o `consent`) llegan a Accounts.
-- **`accounts.activity`**: informa a Accounts de actividad real, como mucho cada 15 s. Ignora el polling, el prefetch y las respuestas con error.
-
-Los reportes de actividad pueden prolongar la sesión central, pero no reinician el plazo de introspección.
-Así, una persona que navega continuamente también recibe los cambios de perfil y roles.
 
 La renovación de tokens requiere una caché persistente compartida por los workers, con soporte de locks.
 Además del bloqueo, se conserva el resultado cifrado por generación de tokens durante al menos la duración
@@ -181,7 +177,7 @@ manuales porque depende de cada app.
 |---|---|
 | *(sin opciones)* | Añade las variables que falten, informa de los restos de login local, de los grupos de rutas con `auth` sin `accounts.access`, de imports del frontend a rutas que ya no existen y de variables vacías. No borra ni reescribe nada salvo `.env`/`.env.example` (añadir variables) y un `import '@inertiajs/core'` en `global.d.ts` si el borrado lo dejó huérfano. |
 | `--migrate` | Ejecuta las migraciones. |
-| `--protect-routes` | Añade `accounts.access` y `accounts.activity` a cada `middleware([... 'auth' ...])` de `routes/*.php` que no los tenga. Es idempotente. |
+| `--protect-routes` | Añade `accounts.access` a cada `middleware([... 'auth' ...])` de `routes/*.php` que no los tenga. Es idempotente. |
 | `--remove-auth` | Borra los restos de login local y vacía `features` de Fortify (con confirmación; `--force` la omite). |
 | `--test-helper` | Añade a `tests/TestCase.php` un `actingAs()` que abre una sesión de Accounts validada. |
 | `--check` | Pide `/.well-known/openid-configuration` al *issuer*, comprueba que su `issuer` coincide con `ACCOUNTS_ISSUER`, que el callback es una URL absoluta y que la tabla de usuarios tiene las columnas. |
@@ -203,7 +199,6 @@ public function actingAs(Authenticatable $user, $guard = null): static
         'access_expires_at' => now()->addHour()->getTimestamp(),
         'validated_until' => now()->addMinute()->getTimestamp(),
         'session_expires_at' => null,
-        'last_report_at' => now()->getTimestamp(),
     ]]);
 }
 ```
@@ -217,13 +212,12 @@ public function actingAs(Authenticatable $user, $guard = null): static
 | `issuer`, `client_id`, `client_secret`, `redirect` | — | Del entorno (`ACCOUNTS_*`). |
 | `home` | `/` | `ACCOUNTS_HOME`. |
 | `scopes` | `openid profile email roles` | `roles` entrega los roles que Accounts asigna en esta app (hay que permitirlo para la app en el panel de Accounts). |
-| `http.connect_timeout` / `http.timeout` | 10 s / 10 s | `ACCOUNTS_CONNECT_TIMEOUT`, `ACCOUNTS_TIMEOUT`. |
+| `http.connect_timeout` / `http.timeout` | 3 s / 5 s | `ACCOUNTS_CONNECT_TIMEOUT`, `ACCOUNTS_TIMEOUT`. |
 | `account_url` | `{issuer}/account` | `ACCOUNTS_ACCOUNT_URL`. |
 | `global_logout` | `true` | `ACCOUNTS_GLOBAL_LOGOUT`. Ver «Cierre de sesión central». |
 | `post_logout_redirect` | página `accounts.signed-out` | `ACCOUNTS_POST_LOGOUT_REDIRECT_URI`; debe estar registrada en Accounts. |
 | `log_channel` | canal por defecto | `ACCOUNTS_LOG_CHANNEL`. Canal de logs de seguridad. |
 | `validation_seconds` | 60 | Plazo máximo de una validación. No ampliar sin medirlo. |
-| `activity_interval_seconds` | 15 | |
 | `clock_skew_seconds` | 30 | Tolerancia de reloj en los JWT; no extiende el plazo de 60 s. |
 | `users_table`, `user_model`, `user_resolver` | `users`, `App\Models\User`, `ResolveModelUser` | |
 
