@@ -116,7 +116,7 @@ test('an expired access token is refreshed once and the new tokens replace the o
 });
 
 test('concurrent requests never redeem the same refresh token twice', function () {
-    config(['accounts.refresh_lock_wait_seconds' => 0]);
+    config(['accounts_client.refresh_lock_wait_seconds' => 0]);
     $this->travel(301)->seconds();
 
     $store = app('session.store');
@@ -155,7 +155,7 @@ test('an ambiguous refresh outcome drops the tokens: a possibly consumed token i
 });
 
 test('logging out revokes this browser access and destroys the local session', function () {
-    config(['accounts.global_logout' => false]);
+    config(['accounts_client.global_logout' => false]);
 
     $this->post(route('accounts.logout'))->assertRedirect(route('accounts.signed-out'));
 
@@ -168,7 +168,7 @@ test('if the revocation cannot be confirmed, a durable job retries it and the pe
     Queue::fake();
     $this->accounts->revokeFails = true;
 
-    config(['accounts.global_logout' => false]);
+    config(['accounts_client.global_logout' => false]);
 
     $this->post(route('accounts.logout'))->assertRedirect(route('accounts.signed-out'))->assertSessionHas('status', fn ($status) => str_contains($status, 'lo reintentaremos'));
 

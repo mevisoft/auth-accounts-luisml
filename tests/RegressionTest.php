@@ -58,12 +58,12 @@ test('invalid discovery endpoints produce a recoverable response', function ($en
 })->with([null, '', ['bad'], 'javascript:alert(1)']);
 
 test('issuer matching is literal even when configured with a trailing slash', function () {
-    config(['accounts.issuer' => 'https://accounts.example.test/']);
+    config(['accounts_client.issuer' => 'https://accounts.example.test/']);
     $this->get('/auth/accounts/redirect')->assertStatus(503);
 });
 
 test('a matching issuer ending with a slash can sign in', function () {
-    config(['accounts.issuer' => 'https://accounts.example.test/']);
+    config(['accounts_client.issuer' => 'https://accounts.example.test/']);
     $this->accounts->metadataOverrides = ['issuer' => 'https://accounts.example.test/'];
     $this->accounts->idTokenClaims = ['iss' => 'https://accounts.example.test/'];
     $this->login()->assertRedirect('/');
@@ -73,7 +73,7 @@ test('a matching issuer ending with a slash can sign in', function () {
 test('email verification follows the current email and authority', function (string $email, bool $verified) {
     $this->login();
     $resolver = app(ResolveModelUser::class);
-    $user = $resolver(new Identity(config('accounts.issuer'), 'subject-1', 'Ana', $email, $verified));
+    $user = $resolver(new Identity(config('accounts_client.issuer'), 'subject-1', 'Ana', $email, $verified));
 
     expect($user->email)->toBe($email)->and($user->email_verified_at)->toBeNull();
 })->with([
@@ -103,7 +103,7 @@ test('profile synchronization updates the user used for authorization in the sam
 test('a rejected profile sync is not marked as successful', function () {
     $this->login();
     $this->app->bind('reject-profile', fn () => fn (Identity $identity) => null);
-    config(['accounts.user_resolver' => 'reject-profile']);
+    config(['accounts_client.user_resolver' => 'reject-profile']);
 
     expect(app(SyncProfile::class)->handle(AccountsSession::for(app('session.store'))))->toBeFalse();
 });

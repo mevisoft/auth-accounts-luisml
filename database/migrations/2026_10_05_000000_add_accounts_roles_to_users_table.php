@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table(config('accounts.users_table', 'users'), function (Blueprint $table) {
+        Schema::table(config('accounts_client.users_table', 'users'), function (Blueprint $table) {
             $table->json('accounts_roles')->nullable();
         });
     }
 
     public function down(): void
     {
-        Schema::table(config('accounts.users_table', 'users'), function (Blueprint $table) {
+        Schema::table(config('accounts_client.users_table', 'users'), function (Blueprint $table) {
             $table->dropColumn('accounts_roles');
         });
     }

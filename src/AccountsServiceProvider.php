@@ -13,7 +13,7 @@ class AccountsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/accounts.php', 'accounts');
+        $this->mergeConfigFrom(__DIR__.'/../config/accounts_client.php', 'accounts_client');
     }
 
     public function boot(Router $router): void
@@ -30,6 +30,6 @@ class AccountsServiceProvider extends ServiceProvider
             $this->commands([InstallCommand::class]);
         }
 
-        $this->publishes([__DIR__.'/../config/accounts.php' => config_path('accounts.php')], 'accounts-config');
+        $this->publishes([__DIR__.'/../config/accounts_client.php' => config_path('accounts_client.php')], 'accounts-config');
     }
 }

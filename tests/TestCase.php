@@ -24,12 +24,12 @@ abstract class TestCase extends Orchestra
         $app['config']->set('session.driver', 'array');
         $app['config']->set('cache.default', 'array');
         $app['config']->set('queue.default', 'sync');
-        $app['config']->set('accounts.issuer', 'https://accounts.example.test');
-        $app['config']->set('accounts.client_id', 'client-id-1');
-        $app['config']->set('accounts.client_secret', 'client-secret-1');
-        $app['config']->set('accounts.redirect', 'https://app.example.test/auth/accounts/callback');
-        $app['config']->set('accounts.home', '/');
-        $app['config']->set('accounts.user_model', Fixtures\User::class);
+        $app['config']->set('accounts_client.issuer', 'https://accounts.example.test');
+        $app['config']->set('accounts_client.client_id', 'client-id-1');
+        $app['config']->set('accounts_client.client_secret', 'client-secret-1');
+        $app['config']->set('accounts_client.redirect', 'https://app.example.test/auth/accounts/callback');
+        $app['config']->set('accounts_client.home', '/');
+        $app['config']->set('accounts_client.user_model', Fixtures\User::class);
     }
 
     protected function setUp(): void

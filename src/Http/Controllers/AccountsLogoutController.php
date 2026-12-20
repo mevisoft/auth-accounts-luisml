@@ -39,7 +39,7 @@ class AccountsLogoutController extends Controller
             default => 'Cerraste sesión aquí. No pudimos confirmar el cierre en LuisML ni programar un reintento.',
         };
 
-        if (config('accounts.global_logout')) {
+        if (config('accounts_client.global_logout')) {
             $url = $ended['id_token'] === null ? null : $this->centralLogoutUrl($ended['id_token'], $ended['subject'], $discovery);
 
             if ($url !== null) {
@@ -83,7 +83,7 @@ class AccountsLogoutController extends Controller
             sameSite: 'lax',
         ));
 
-        $redirect = config('accounts.post_logout_redirect');
+        $redirect = config('accounts_client.post_logout_redirect');
 
         return $endpoint.(str_contains($endpoint, '?') ? '&' : '?').http_build_query([
             'id_token_hint' => $idToken,

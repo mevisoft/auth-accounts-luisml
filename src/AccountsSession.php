@@ -149,7 +149,7 @@ final class AccountsSession
      */
     public function validated(int $startedAt, ?int $sessionExpiresAt): void
     {
-        $horizon = $startedAt + (int) config('accounts.validation_seconds');
+        $horizon = $startedAt + (int) config('accounts_client.validation_seconds');
 
         foreach ([$this->value('access_expires_at'), $sessionExpiresAt] as $limit) {
             if ($limit !== null) {

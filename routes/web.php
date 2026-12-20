@@ -9,7 +9,7 @@ use LuisML\AccountsClient\Http\Controllers\AccountsLogoutController;
 use LuisML\AccountsClient\Http\Controllers\AccountsSignedOutController;
 use LuisML\AccountsClient\Http\Controllers\AccountsSwitchController;
 
-Route::middleware('web')->prefix(config('accounts.routes.prefix', 'auth/accounts'))->group(function () {
+Route::middleware('web')->prefix(config('accounts_client.routes.prefix', 'auth/accounts'))->group(function () {
     Route::get('redirect', AccountsLoginController::class)->name('accounts.login');
     Route::get('callback', AccountsCallbackController::class)->name('accounts.callback');
     Route::post('logout', AccountsLogoutController::class)->name('accounts.logout');
@@ -18,11 +18,11 @@ Route::middleware('web')->prefix(config('accounts.routes.prefix', 'auth/accounts
 });
 
 // Server-to-server: no cookies, no CSRF; the signed logout token is the credential.
-Route::prefix(config('accounts.routes.prefix', 'auth/accounts'))->group(function () {
+Route::prefix(config('accounts_client.routes.prefix', 'auth/accounts'))->group(function () {
     Route::post('backchannel-logout', AccountsBackchannelLogoutController::class)->name('accounts.backchannel-logout');
 });
 
 // The `login` address guests are sent to: straight on to Accounts, with a guard against loops.
-if (config('accounts.routes.login', true)) {
-    Route::middleware('web')->get(config('accounts.routes.login_path', 'login'), AccountsEntryController::class)->name(config('accounts.routes.login_name', 'login'));
+if (config('accounts_client.routes.login', true)) {
+    Route::middleware('web')->get(config('accounts_client.routes.login_path', 'login'), AccountsEntryController::class)->name(config('accounts_client.routes.login_name', 'login'));
 }

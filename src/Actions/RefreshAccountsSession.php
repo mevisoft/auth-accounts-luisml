@@ -19,11 +19,11 @@ class RefreshAccountsSession
      */
     public function handle(Session $session): bool
     {
-        $lockSeconds = max(10, 2 * (int) config('accounts.http.timeout') + 5);
+        $lockSeconds = max(10, 2 * (int) config('accounts_client.http.timeout') + 5);
         $lock = Cache::lock('accounts-client:refresh:'.$session->getId(), $lockSeconds);
 
         try {
-            $lock->block((int) config('accounts.refresh_lock_wait_seconds'));
+            $lock->block((int) config('accounts_client.refresh_lock_wait_seconds'));
         } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
             return false;
         }
@@ -44,7 +44,7 @@ class RefreshAccountsSession
             // A lock alone cannot update session snapshots already loaded by other requests.
             // Share the encrypted result for this token generation, including ambiguous failures.
             $resultKey = 'accounts-client:refresh-result:'.hash('sha256', json_encode([
-                config('accounts.issuer'), config('accounts.client_id'), $session->getId(),
+                config('accounts_client.issuer'), config('accounts_client.client_id'), $session->getId(),
                 $refreshToken, $state->accessToken(),
             ]));
             $result = Cache::get($resultKey);

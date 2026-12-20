@@ -16,7 +16,7 @@ class ResolveModelUser
      */
     public function __invoke(Identity $identity): ?Authenticatable
     {
-        $model = (string) config('accounts.user_model');
+        $model = (string) config('accounts_client.user_model');
 
         $user = $model::query()
             ->where('accounts_issuer', $identity->issuer)

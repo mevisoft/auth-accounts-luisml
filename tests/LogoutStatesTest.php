@@ -7,7 +7,7 @@ use LuisML\AccountsClient\Actions\AccountsHttp;
 use LuisML\AccountsClient\Jobs\RevokeAccountsAccess;
 
 beforeEach(function () {
-    config(['accounts.global_logout' => true, 'accounts.post_logout_redirect' => null]);
+    config(['accounts_client.global_logout' => true, 'accounts_client.post_logout_redirect' => null]);
     $this->login();
 });
 
@@ -69,7 +69,7 @@ test('with Accounts unreachable the close is reported as pending', function () {
 });
 
 test('with global logout off the close is local', function () {
-    config(['accounts.global_logout' => false]);
+    config(['accounts_client.global_logout' => false]);
 
     $this->post(route('accounts.logout'))
         ->assertRedirect(route('accounts.signed-out'))

@@ -27,13 +27,13 @@ final class SecurityLog
     {
         $context = [
             'account' => $subject,
-            'client_id' => config('accounts.client_id'),
+            'client_id' => config('accounts_client.client_id'),
             'operation' => $operation,
             'result' => $result,
             'correlation_id' => Context::remember('correlation_id', fn (): string => (string) Str::uuid()),
         ];
 
-        $channel = config('accounts.log_channel');
+        $channel = config('accounts_client.log_channel');
 
         if (is_string($channel) && $channel !== '') {
             Log::channel($channel)->{$level}($event, $context);

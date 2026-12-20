@@ -40,7 +40,7 @@ class ValidateIdentityToken
         if (! is_string($actualNonce) || ! hash_equals($nonce, $actualNonce)
             || ! is_string($claims->get('sub')) || $claims->get('sub') === ''
             || ($claims->has('auth_time') && (! is_int($authTime) || $authTime < 0
-                || $authTime > now()->getTimestamp() + (int) config('accounts.clock_skew_seconds')))) {
+                || $authTime > now()->getTimestamp() + (int) config('accounts_client.clock_skew_seconds')))) {
             throw new RuntimeException('ID Token inválido.');
         }
 
@@ -96,9 +96,9 @@ class ValidateIdentityToken
         $valid = (new Validator)->validate(
             $token,
             new SignedWith(new Sha256, InMemory::plainText(JwkToPem::convert($jwk))),
-            new IssuedBy((string) config('accounts.issuer')),
-            new PermittedFor((string) config('accounts.client_id')),
-            new LooseValidAt(new SystemClock, new DateInterval('PT'.(int) config('accounts.clock_skew_seconds').'S')),
+            new IssuedBy((string) config('accounts_client.issuer')),
+            new PermittedFor((string) config('accounts_client.client_id')),
+            new LooseValidAt(new SystemClock, new DateInterval('PT'.(int) config('accounts_client.clock_skew_seconds').'S')),
         );
 
         if (! $valid || ! $token->claims()->get('iat') instanceof DateTimeImmutable

@@ -32,7 +32,7 @@ class RevokeAccountsAccess implements ShouldQueue
      */
     public static function loginMarkerKey(string $subject): string
     {
-        return 'accounts-client:login-after:'.hash('sha256', json_encode([config('accounts.issuer'), config('accounts.client_id'), $subject]));
+        return 'accounts-client:login-after:'.hash('sha256', json_encode([config('accounts_client.issuer'), config('accounts_client.client_id'), $subject]));
     }
 
     /**

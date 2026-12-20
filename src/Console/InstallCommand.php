@@ -90,7 +90,7 @@ class InstallCommand extends Command
             $this->checkAccounts();
         }
 
-        $callback = rtrim((string) config('app.url'), '/').'/'.trim(config('accounts.routes.prefix', 'auth/accounts'), '/').'/callback';
+        $callback = rtrim((string) config('app.url'), '/').'/'.trim(config('accounts_client.routes.prefix', 'auth/accounts'), '/').'/callback';
 
         $this->newLine();
         $this->info('Remaining steps:');
@@ -229,7 +229,7 @@ PHP;
         $this->newLine();
         $this->info('Checking the connection with Accounts:');
 
-        $issuer = (string) config('accounts.issuer');
+        $issuer = (string) config('accounts_client.issuer');
 
         if ($issuer === '') {
             $this->error('ACCOUNTS_ISSUER is empty.');
@@ -267,11 +267,11 @@ PHP;
             }
         }
 
-        if (! str_starts_with((string) config('accounts.redirect'), 'http')) {
+        if (! str_starts_with((string) config('accounts_client.redirect'), 'http')) {
             $this->error('ACCOUNTS_REDIRECT_URI is not an absolute URL.');
         }
 
-        $table = config('accounts.users_table', 'users');
+        $table = config('accounts_client.users_table', 'users');
 
         if (! \Illuminate\Support\Facades\Schema::hasColumns($table, ['accounts_issuer', 'accounts_sub'])) {
             $this->error("The {$table} table lacks accounts_issuer / accounts_sub: run `php artisan migrate`.");

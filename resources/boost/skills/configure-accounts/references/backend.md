@@ -6,7 +6,7 @@ Search with `search-docs`:
 - `"accounts middleware"` for `accounts.access` and `accounts.step-up`
 - `"accounts roles"` for `HasAccountsRoles` and `Roles`
 
-Source of truth: `README.md`, `config/accounts.php`, `routes/web.php` and `src/Http/` in the package.
+Source of truth: `README.md`, `config/accounts_client.php`, `routes/web.php` and `src/Http/` in the package.
 
 ## What to Watch For
 
@@ -35,7 +35,7 @@ Protege después la ruta con `can:manage-servers` junto a los middleware de Acco
 
 En `HandleInertiaRequests::share`: `'accountsUrl' => accounts_account_url()` (`{ACCOUNTS_ISSUER}/account` o `ACCOUNTS_ACCOUNT_URL`) y `'auth' => ['user' => $request->user()]`.
 
-### Rutas que registra la librería (prefijo `accounts.routes.prefix`, default `auth/accounts`)
+### Rutas que registra la librería (prefijo `accounts_client.routes.prefix`, default `auth/accounts`)
 
 | Nombre | Método y ruta | Notas |
 |---|---|---|
@@ -45,7 +45,7 @@ En `HandleInertiaRequests::share`: `'accountsUrl' => accounts_account_url()` (`{
 | `accounts.switch` | `POST /auth/accounts/switch` | Cierra solo la sesión local y redirige a `accounts.login` con `prompt=select_account`. Acepta `login_hint`. Solo está en `AccountsSwitchController`, no en el README. |
 | `accounts.signed-out` | `GET /auth/accounts/signed-out` | Estados `done`, `local`, `central_pending`. |
 | `accounts.backchannel-logout` | `POST /auth/accounts/backchannel-logout` | Server-to-server, sin cookies ni CSRF; no enlazar. |
-| `login` | `GET /login` | Envía al invitado a Accounts; si vuelve en <30 s muestra botón manual (anti-bucle). Desactivable con `accounts.routes.login=false`. |
+| `login` | `GET /login` | Envía al invitado a Accounts; si vuelve en <30 s muestra botón manual (anti-bucle). Desactivable con `accounts_client.routes.login=false`. |
 
 ### `login`, `logout` y `switch` responden 409 + `X-Inertia-Location` a peticiones Inertia
 

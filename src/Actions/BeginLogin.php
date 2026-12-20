@@ -39,7 +39,7 @@ class BeginLogin
             'intended' => $intended,
             'max_age' => $options['max_age'] ?? null,
             'acr_values' => $options['acr_values'] ?? null,
-            'expires_at' => now()->getTimestamp() + (int) config('accounts.transaction_minutes') * 60,
+            'expires_at' => now()->getTimestamp() + (int) config('accounts_client.transaction_minutes') * 60,
         ];
 
         $request->session()->put(self::SESSION_KEY, $transactions);
@@ -48,9 +48,9 @@ class BeginLogin
 
         return $endpoint.(str_contains($endpoint, '?') ? '&' : '?').http_build_query([
             'response_type' => 'code',
-            'client_id' => config('accounts.client_id'),
-            'redirect_uri' => config('accounts.redirect'),
-            'scope' => implode(' ', (array) config('accounts.scopes')),
+            'client_id' => config('accounts_client.client_id'),
+            'redirect_uri' => config('accounts_client.redirect'),
+            'scope' => implode(' ', (array) config('accounts_client.scopes')),
             'state' => $state,
             'nonce' => $nonce,
             'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),

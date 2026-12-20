@@ -12,12 +12,12 @@ class AccountsHttp
 {
     public function client(?int $timeout = null): PendingRequest
     {
-        return Http::connectTimeout((int) config('accounts.http.connect_timeout'))
-            ->timeout($timeout ?? (int) config('accounts.http.timeout'))
+        return Http::connectTimeout((int) config('accounts_client.http.connect_timeout'))
+            ->timeout($timeout ?? (int) config('accounts_client.http.timeout'))
             ->withoutRedirecting()
             ->acceptJson()
             ->asForm()
-            ->baseUrl(rtrim((string) config('accounts.issuer'), '/'));
+            ->baseUrl(rtrim((string) config('accounts_client.issuer'), '/'));
     }
 
     public function get(string $url, ?string $bearer = null): Response
@@ -56,8 +56,8 @@ class AccountsHttp
 
         try {
             $response = $request->post($path, [
-                'client_id' => config('accounts.client_id'),
-                'client_secret' => config('accounts.client_secret'),
+                'client_id' => config('accounts_client.client_id'),
+                'client_secret' => config('accounts_client.client_secret'),
                 ...$data,
             ]);
         } catch (ConnectionException $exception) {

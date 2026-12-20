@@ -30,8 +30,8 @@ class SyncProfile
             return false;
         }
 
-        $user = app((string) config('accounts.user_resolver'))(Identity::fromUserInfo(
-            (string) config('accounts.issuer'), $subject, $info->json(),
+        $user = app((string) config('accounts_client.user_resolver'))(Identity::fromUserInfo(
+            (string) config('accounts_client.issuer'), $subject, $info->json(),
         ));
 
         if (! $user instanceof Authenticatable) {

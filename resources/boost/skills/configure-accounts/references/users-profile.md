@@ -6,7 +6,7 @@ Search with `search-docs`:
 - `"accounts user_resolver"` for custom user creation
 - `"accounts profile sync"` for how central profile changes arrive
 
-Source: `src/Actions/ResolveModelUser.php`, `src/Actions/SyncProfile.php`, `config/accounts.php` (`users_table`, `user_model`, `user_resolver`).
+Source: `src/Actions/ResolveModelUser.php`, `src/Actions/SyncProfile.php`, `config/accounts_client.php` (`users_table`, `user_model`, `user_resolver`).
 
 ## What to Watch For
 

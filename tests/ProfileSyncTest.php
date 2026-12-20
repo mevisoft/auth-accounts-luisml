@@ -13,7 +13,7 @@ function nextValidation(): void
 test('the account address is the Accounts account page unless configured', function () {
     expect(accounts_account_url())->toBe('https://accounts.example.test/account');
 
-    config(['accounts.account_url' => 'https://perfil.example.test/me']);
+    config(['accounts_client.account_url' => 'https://perfil.example.test/me']);
 
     expect(accounts_account_url())->toBe('https://perfil.example.test/me');
 });

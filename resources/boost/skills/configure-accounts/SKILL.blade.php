@@ -90,4 +90,4 @@ Link to `route('accounts.login')` with a plain anchor (`login().url` with Wayfin
 - `ACCOUNTS_POST_LOGOUT_REDIRECT_URI` and the signed-out page must be registered in Accounts.
 - Strict mode requires an Accounts session for every `actingAs`; `accounts.access:lenient` is only for apps that keep their own login.
 - The library provides no avatar: it never writes an avatar field.
-- Always check `config/accounts.php` before making changes and use `search-docs` rather than relying on this skill alone.
+- Always check `config/accounts_client.php` before making changes and use `search-docs` rather than relying on this skill alone.

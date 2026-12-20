@@ -33,7 +33,7 @@ class CompleteLogin
         $tokens = $this->http->post($metadata['token_endpoint'], [
             'grant_type' => 'authorization_code',
             'code' => $code,
-            'redirect_uri' => config('accounts.redirect'),
+            'redirect_uri' => config('accounts_client.redirect'),
             'code_verifier' => $transaction['verifier'],
         ]);
 
@@ -60,10 +60,10 @@ class CompleteLogin
         }
 
         $identity = Identity::fromUserInfo(
-            (string) config('accounts.issuer'), $claims['sub'], $info->json(),
+            (string) config('accounts_client.issuer'), $claims['sub'], $info->json(),
         );
 
-        $user = app((string) config('accounts.user_resolver'))($identity)
+        $user = app((string) config('accounts_client.user_resolver'))($identity)
             ?? throw new RuntimeException('La aplicación rechazó la identidad.');
 
         $session = AccountsSession::for($request->session());
@@ -96,7 +96,7 @@ class CompleteLogin
 
         $authTime = $claims['auth_time'] ?? null;
 
-        if (! is_numeric($authTime) || now()->getTimestamp() - (int) $authTime > $maxAge + (int) config('accounts.clock_skew_seconds')) {
+        if (! is_numeric($authTime) || now()->getTimestamp() - (int) $authTime > $maxAge + (int) config('accounts_client.clock_skew_seconds')) {
             throw new RuntimeException('Accounts no confirmó una autenticación reciente.');
         }
     }

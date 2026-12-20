@@ -53,13 +53,13 @@ class AccountsCallbackController extends Controller
             return $this->fail($request, 'No pudimos verificar tu identidad. Inténtalo de nuevo.');
         }
 
-        return redirect()->to($transaction['intended'] ?? config('accounts.home'));
+        return redirect()->to($transaction['intended'] ?? config('accounts_client.home'));
     }
 
     private function fail(Request $request, string $message)
     {
         $request->session()->flash('accounts.error', $message);
 
-        return redirect()->to(config('accounts.home'));
+        return redirect()->to(config('accounts_client.home'));
     }
 }

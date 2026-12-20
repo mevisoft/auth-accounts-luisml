@@ -61,7 +61,7 @@ Requisitos: PHP ^8.2 y Laravel ^11, ^12 o ^13.
 | `accounts.signed-out` | `GET /auth/accounts/signed-out` | Página de cierre de sesión: estados `done`, `local` y `central_pending`. |
 | `accounts.backchannel-logout` | `POST /auth/accounts/backchannel-logout` | Aviso de Accounts de que una sesión terminó. Sin cookies ni CSRF. No enlazar. |
 
-El prefijo se cambia con `accounts.routes.prefix`.
+El prefijo se cambia con `accounts_client.routes.prefix`.
 
 ## Middleware
 
@@ -116,7 +116,7 @@ Si Accounts no manda `roles`, la persona queda sin roles (falla cerrado). Los pe
 
 ## Entrada y `login`
 
-El paquete registra `GET /login` (nombre `login`, desactivable con `accounts.routes.login = false`): lleva al invitado directo a Accounts. Si vuelve a `/login` en menos de 30 s (el callback falló y la página protegida lo rebotó), muestra un botón manual en lugar de redirigir de nuevo, así que una caída de Accounts nunca provoca un bucle.
+El paquete registra `GET /login` (nombre `login`, desactivable con `accounts_client.routes.login = false`): lleva al invitado directo a Accounts. Si vuelve a `/login` en menos de 30 s (el callback falló y la página protegida lo rebotó), muestra un botón manual en lugar de redirigir de nuevo, así que una caída de Accounts nunca provoca un bucle.
 
 ## Perfil central
 
@@ -129,7 +129,7 @@ Los cambios llegan a la copia local sin que la persona vuelva a iniciar sesión:
 La identidad se vincula por `(issuer, sub)`, **nunca por correo**: un usuario local con el mismo correo no se toma ni se enlaza.
 Un usuario nuevo se crea al primer login, con el correo ya verificado por Accounts.
 
-Para hacer algo más al crear o vincular (p. ej. un equipo personal), indica tu propio resolver en `config/accounts.php`:
+Para hacer algo más al crear o vincular (p. ej. un equipo personal), indica tu propio resolver en `config/accounts_client.php`:
 
 ```php
 'user_resolver' => App\Actions\Accounts\ResolveAccountsUser::class,
@@ -205,7 +205,7 @@ public function actingAs(Authenticatable $user, $guard = null): static
 
 ## Configuración
 
-`php artisan vendor:publish --tag=accounts-config` publica `config/accounts.php`. Valores principales:
+`php artisan vendor:publish --tag=accounts-config` publica `config/accounts_client.php`. Valores principales:
 
 | Clave | Por defecto | Notas |
 |---|---|---|

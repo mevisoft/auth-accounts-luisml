@@ -90,7 +90,7 @@ test('unknown, reused and expired state never log anyone in', function () {
     $this->assertGuest();
 
     $late = $this->beginLogin();
-    $this->travel((int) config('accounts.transaction_minutes') + 1)->minutes();
+    $this->travel((int) config('accounts_client.transaction_minutes') + 1)->minutes();
     $this->get('/auth/accounts/callback?'.http_build_query(['code' => 'code-1', 'state' => $late['state']]));
     $this->assertGuest();
     expect(session('accounts.error'))->not->toBeNull();
@@ -209,7 +209,7 @@ test('UserInfo for a different subject is refused', function () {
 });
 
 test('a discovery document that declares another issuer is rejected', function () {
-    config(['accounts.issuer' => 'https://other.example.test']);
+    config(['accounts_client.issuer' => 'https://other.example.test']);
     \Illuminate\Support\Facades\Cache::flush();
 
     $this->get('/auth/accounts/redirect')->assertStatus(503);

@@ -133,7 +133,7 @@ class Discovery
 
     private function issuer(): string
     {
-        return (string) config('accounts.issuer');
+        return (string) config('accounts_client.issuer');
     }
 
     private function cacheKey(string $type): string

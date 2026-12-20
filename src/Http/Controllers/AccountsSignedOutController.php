@@ -75,10 +75,10 @@ class AccountsSignedOutController extends Controller
             return null;
         }
 
-        $redirect = config('accounts.post_logout_redirect');
+        $redirect = config('accounts_client.post_logout_redirect');
 
         return $endpoint.(str_contains($endpoint, '?') ? '&' : '?').http_build_query(array_filter([
-            'client_id' => config('accounts.client_id'),
+            'client_id' => config('accounts_client.client_id'),
             'login_hint' => $subject,
             'post_logout_redirect_uri' => is_string($redirect) && $redirect !== '' ? $redirect : route('accounts.signed-out'),
             'state' => $state,
