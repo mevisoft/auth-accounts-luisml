@@ -50,8 +50,16 @@ class EnsureAccountsAccess
             return $next($request);
         }
 
-        if ($state->accessExpired() && ! $this->refresh->handle($request->session())) {
-            return $this->reauthorize($request);
+        if ($state->accessExpired()) {
+            try {
+                $refreshed = $this->refresh->handle($request->session());
+            } catch (AccountsUnavailable $exception) {
+                return $this->unavailable($request, $exception);
+            }
+
+            if (! $refreshed) {
+                return $this->reauthorize($request);
+            }
         }
 
         $startedAt = now()->getTimestamp();

@@ -290,3 +290,28 @@ test('an intended path containing backslashes cannot redirect to another host', 
     $this->withSession(['url.intended' => '/\\evil.example/steal']);
     $this->login()->assertRedirect('/');
 });
+
+test('a refresh that never left keeps the tokens and is retried, while a timeout still drops them', function () {
+    $this->login();
+    $this->travel(301)->seconds();
+    $before = session('accounts.session.refresh_token');
+    $refused = new \GuzzleHttp\Exception\ConnectException('cURL error 7: Failed to connect', new \GuzzleHttp\Psr7\Request('POST', '/oauth/token'));
+    $this->accounts->refreshResponse = fn () => throw new \Illuminate\Http\Client\ConnectionException('refused', 0, $refused);
+
+    $this->get('/protected')->assertStatus(503)->assertHeader('Retry-After', '10');
+    $this->assertAuthenticated();
+    expect(session('accounts.session.refresh_token'))->toBe($before);
+
+    $this->accounts->refreshResponse = null;
+    $this->get('/protected')->assertOk();
+    expect(session('accounts.session.refresh_token'))->not->toBe($before);
+});
+
+test('a user info failure at login is reported as unavailable, not as a rejected identity', function () {
+    $login = $this->beginLogin();
+    $this->accounts->userInfoFails = true;
+
+    $this->get('/auth/accounts/callback?'.http_build_query(['state' => $login['state'], 'code' => 'code-1']))
+        ->assertStatus(503);
+    $this->assertGuest();
+});

@@ -223,7 +223,7 @@ test('an email Accounts verified arrives verified, because Accounts is the autho
 
 test('a rejected sign-in logs why, so the failing step can be told apart', function () {
     Log::spy();
-    $this->accounts->userInfoFails = true;
+    $this->accounts->profileOverrides = ['sub' => 'someone-else'];
     $login = $this->beginLogin();
     $this->accounts->lastNonce = ['nonce' => $login['nonce']];
 

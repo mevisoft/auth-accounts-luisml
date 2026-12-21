@@ -16,6 +16,8 @@ class RefreshAccountsSession
      * Exchange the refresh token under a mutual-exclusion lock so concurrent requests never redeem it
      * twice. Returns false when a new authorization is required: Accounts refused it, or the outcome
      * is ambiguous (a consumed token cannot be reused).
+     *
+     * @throws AccountsUnavailable when the request provably never left (the tokens are kept, try again)
      */
     public function handle(Session $session): bool
     {
@@ -53,8 +55,9 @@ class RefreshAccountsSession
                 return $this->applyResult($state, $result);
             }
 
+            $endpoint = $this->discovery->metadata()['token_endpoint'];
+
             try {
-                $endpoint = $this->discovery->metadata()['token_endpoint'];
                 $ttl = max(300, (int) config('session.lifetime', 120) * 60, $lockSeconds * 2);
 
                 // A worker that dies after sending the token must not let another worker reuse it.
@@ -75,6 +78,16 @@ class RefreshAccountsSession
                 $tokens['expires_at'] = $startedAt + $tokens['expires_in'];
                 $result = Crypt::encryptString(json_encode($tokens, JSON_THROW_ON_ERROR));
                 Cache::put($resultKey, $result, $ttl);
+            } catch (AccountsUnavailable $exception) {
+                if ($exception->neverSent) {
+                    Cache::forget($resultKey);
+
+                    throw $exception;
+                }
+
+                $state->forget();
+
+                return false;
             } catch (\Throwable) {
                 $state->forget();
 
@@ -82,8 +95,6 @@ class RefreshAccountsSession
             }
 
             return $this->applyResult($state, $result);
-        } catch (AccountsUnavailable) {
-            return false;
         } finally {
             $lock->release();
         }
