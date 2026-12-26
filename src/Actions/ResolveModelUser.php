@@ -50,9 +50,11 @@ class ResolveModelUser
                 'accounts_issuer' => $identity->issuer,
                 'accounts_sub' => $identity->subject,
             ]);
-            $user->forceFill([
-                'password' => Hash::make(Str::random(64)),
-            ]);
+            if (in_array('password', $columns, true)) {
+                $user->forceFill([
+                    'password' => Hash::make(Str::random(64)),
+                ]);
+            }
         }
 
         try {
